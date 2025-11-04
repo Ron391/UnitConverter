@@ -1,0 +1,339 @@
+﻿<Window x:Class="UnitConverterApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:UnitConverterApp"
+        xmlns:fa="http://schemas.fontawesome.io/icons/" 
+        Title="Unit Converter" Height="650" Width="850"
+        Background="#F5F7FA"  
+        Foreground="#212529"
+        FontFamily="Segoe UI"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+
+        <!-- Animation Definitions -->
+        <Storyboard x:Key="ContentFadeIn">
+            <!-- Animate Opacity from 0.0 to 1.0 over 0.3 seconds -->
+            <DoubleAnimation Storyboard.TargetProperty="Opacity" 
+                             From="0.0" To="1.0" 
+                             Duration="0:0:0.3"/>
+        </Storyboard>
+        <Storyboard x:Key="ContentFadeOut">
+            <!-- Animate Opacity from 1.0 to 0.0 over 0.2 seconds -->
+            <DoubleAnimation Storyboard.TargetProperty="Opacity" 
+                             From="1.0" To="0.0" 
+                             Duration="0:0:0.2"/>
+        </Storyboard>
+        <!-- Theme Colors -->
+        <SolidColorBrush x:Key="PrimaryBackground" Color="#F5F7FA"/>
+        <SolidColorBrush x:Key="CardBackground" Color="White"/>
+        <SolidColorBrush x:Key="PrimaryText" Color="#212529"/>
+        <SolidColorBrush x:Key="SecondaryText" Color="#6C757D"/>
+        <SolidColorBrush x:Key="PrimaryColor" Color="#007BFF"/>
+        <!-- Blue -->
+        <SolidColorBrush x:Key="AccentColor" Color="#17A2B8"/>
+        <!-- Teal -->
+        <SolidColorBrush x:Key="BorderColor" Color="#E4E4E4"/>
+
+        <!-- Style for the main dark background panel -->
+        <Style TargetType="Border" x:Key="ConverterCardStyle">
+            <Setter Property="Background" Value="{StaticResource CardBackground}"/>
+            <Setter Property="CornerRadius" Value="15"/>
+            <Setter Property="Padding" Value="25"/>
+            <Setter Property="Margin" Value="0,20,0,0"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#CCCCCC" Direction="270" ShadowDepth="3" Opacity="0.5" BlurRadius="10"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+        <!-- Style for the ComboBoxes -->
+        <Style TargetType="ComboBox">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Background" Value="White"/>
+                        <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
+                        <Setter Property="Padding" Value="8"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter Property="Background" Value="{StaticResource AccentColor}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Style for TextBoxes (Input/Result) -->
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="TextAlignment" Value="Left"/>
+            <Setter Property="CaretBrush" Value="{StaticResource PrimaryColor}"/>
+            <Setter Property="SelectionBrush" Value="{StaticResource PrimaryColor}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TextBox}">
+                        <Border x:Name="border" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}" SnapsToDevicePixels="True" CornerRadius="5">
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource PrimaryColor}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource PrimaryColor}"/>
+                                <Setter TargetName="border" Property="BorderThickness" Value="2"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Style for the custom category navigation buttons -->
+        <Style x:Key="CategoryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource CardBackground}"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <!-- Hover effect -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="{StaticResource PrimaryColor}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <!-- Pressed effect -->
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#0069D9"/>
+                            </Trigger>
+                            <!-- NOTE: Selection state is managed in C# code-behind -->
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- Style for the Swap Button -->
+        <Style x:Key="SwapButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{StaticResource SecondaryText}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="15,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Border" Background="{TemplateBinding Background}" Padding="5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="{StaticResource CardBackground}"/>
+                                <Setter Property="Foreground" Value="{StaticResource AccentColor}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="{StaticResource PrimaryBackground}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+    </Window.Resources>
+    <Grid Margin="40">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- Row 0: Header -->
+            <RowDefinition Height="Auto"/>
+            <!-- Row 1: Navigation Buttons -->
+            <RowDefinition Height="*"/>
+            <!-- Row 2: Converter Content -->
+        </Grid.RowDefinitions>
+
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,30">
+            <!-- Increased bottom margin -->
+            <TextBlock Text="Unit Converter" FontSize="36" FontWeight="Bold" Foreground="{StaticResource PrimaryText}"/>
+            <!-- Slightly lighter header text -->
+            <TextBlock Text="Convert length, weight, and temperature instantly. Fully client-side." FontSize="16" Foreground="{StaticResource SecondaryText}" Margin="0,5,0,0"/>
+        </StackPanel>
+
+        <!-- Navigation Buttons -->
+        <UniformGrid Grid.Row="1" Rows="1" HorizontalAlignment="Left" Margin="0,10,0,10">
+            <Button x:Name="LengthButton" Tag="Length" Style="{StaticResource CategoryButtonStyle}" Click="CategoryButton_Click">
+                <Button.Content>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <fa:FontAwesome Icon="Adjust" Margin="0,0,8,0" FontSize="18"/>
+                        <TextBlock Text="Length" FontSize="16"/>
+                    </StackPanel>
+                </Button.Content>
+            </Button>
+            <Button x:Name="WeightButton" Tag="Weight" Style="{StaticResource CategoryButtonStyle}" Click="CategoryButton_Click"  >
+                <Button.Content>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <fa:FontAwesome Icon="BalanceScale" Margin="0,0,8,0" FontSize="18"/>
+                        <TextBlock Text="Weight" FontSize="16"/>
+                    </StackPanel>
+                </Button.Content>
+            </Button>
+            <Button x:Name="TemperatureButton" Tag="Temperature" Style="{StaticResource CategoryButtonStyle}" Click="CategoryButton_Click" >
+                <Button.Content>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <fa:FontAwesome Icon="ThermometerHalf" Margin="0,0,8,0" FontSize="18"/>
+                        <TextBlock Text="Temperature" FontSize="16"/>
+                    </StackPanel>
+                </Button.Content>
+            </Button>
+        </UniformGrid>
+
+        <!-- Converter Content Host (Only one is Visible at a time) -->
+        <Grid Grid.Row="2">
+            <!-- Length Content -->
+            <Border x:Name="LengthContent" Style="{StaticResource ConverterCardStyle}" Visibility="Visible" Opacity="1">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="From" Foreground="{StaticResource SecondaryText}" Margin="0,0,0,8" FontSize="14"/>
+                    <TextBlock Grid.Row="0" Grid.Column="2" Text="To" Foreground="{StaticResource SecondaryText}" Margin="0,0,0,8" FontSize="14"/>
+
+                    <!-- Unit Selection -->
+                    <ComboBox Grid.Row="1" Grid.Column="0" Name="CmbFromLength" SelectionChanged="Unit_SelectionChanged" />
+
+                    <!-- SWAP BUTTON FOR LENGTH -->
+                    <Button Grid.Row="1" Grid.Column="1" Style="{StaticResource SwapButtonStyle}" Click="SwapUnits_Click" ToolTip="Swap Units">
+                        <fa:FontAwesome Icon="Exchange" FontSize="20" Foreground="{Binding RelativeSource={RelativeSource AncestorType={x:Type Button}}, Path=Foreground}"/>
+                    </Button>
+
+                    <ComboBox Grid.Row="1" Grid.Column="2" Name="CmbToLength" SelectionChanged="Unit_SelectionChanged"/>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Value" Foreground="{StaticResource SecondaryText}" Margin="0,25,0,8" FontSize="14"/>
+                    <TextBlock Grid.Row="2" Grid.Column="2" Text="Result" Foreground="{StaticResource SecondaryText}" Margin="0,25,0,8" FontSize="14"/>
+
+                    <!-- Input and Result -->
+                    <TextBox Grid.Row="3" Grid.Column="0" Name="TxtValueLength" TextChanged="Input_TextChanged" />
+                    <TextBox Grid.Row="3" Grid.Column="2" Name="TxtResultLength" IsReadOnly="True"/>
+                </Grid>
+            </Border>
+            <!-- Weight Content -->
+            <Border x:Name="WeightContent" Style="{StaticResource ConverterCardStyle}"  Visibility="Collapsed" Opacity="1">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="From" Foreground="{StaticResource SecondaryText}" Margin="0,0,0,8" FontSize="14"/>
+                    <TextBlock Grid.Row="0" Grid.Column="2" Text="To" Foreground="{StaticResource SecondaryText}" Margin="0,0,0,8" FontSize="14"/>
+
+                    <!-- Unit Selection -->
+                    <ComboBox Grid.Row="1" Grid.Column="0" Name="CmbFromWeight" SelectionChanged="Unit_SelectionChanged" />
+
+                    <!-- SWAP BUTTON FOR WEIGHT -->
+                    <Button Grid.Row="1" Grid.Column="1" Style="{StaticResource SwapButtonStyle}"   Click="SwapUnits_Click" ToolTip="Swap Units">
+                        <fa:FontAwesome Icon="Exchange" FontSize="20" Foreground="{Binding RelativeSource={RelativeSource AncestorType={x:Type Button}}, Path=Foreground}"/>
+                    </Button>
+
+                    <ComboBox Grid.Row="1" Grid.Column="2" Name="CmbToWeight" SelectionChanged="Unit_SelectionChanged"/>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Value" Foreground="{StaticResource SecondaryText}" Margin="0,25,0,8" FontSize="14"/>
+                    <TextBlock Grid.Row="2" Grid.Column="2" Text="Result" Foreground="{StaticResource SecondaryText}" Margin="0,25,0,8" FontSize="14"/>
+
+                    <!-- Input and Result -->
+                    <TextBox Grid.Row="3" Grid.Column="0" Name="TxtValueWeight" TextChanged="Input_TextChanged" />
+                    <TextBox Grid.Row="3" Grid.Column="2" Name="TxtResultWeight" IsReadOnly="True"/>
+                </Grid>
+            </Border>
+
+            <!-- Temperature Content -->
+            <Border x:Name="TemperatureContent" Style="{StaticResource ConverterCardStyle}"  Visibility="Collapsed" Opacity="1">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="From" Foreground="{StaticResource SecondaryText}" Margin="0,0,0,8" FontSize="14"/>
+                    <TextBlock Grid.Row="0" Grid.Column="2" Text="To" Foreground="{StaticResource SecondaryText}" Margin="0,0,0,8" FontSize="14"/>
+
+                    <!-- Unit Selection -->
+                    <ComboBox Grid.Row="1" Grid.Column="0" Name="CmbFromTemperature" SelectionChanged="Unit_SelectionChanged" />
+
+                    <!-- SWAP BUTTON FOR TEMPERATURE -->
+                    <Button Grid.Row="1" Grid.Column="1" Style="{StaticResource SwapButtonStyle}"  Click="SwapUnits_Click" ToolTip="Swap Units">
+                        <fa:FontAwesome Icon="Exchange" FontSize="20" Foreground="{Binding RelativeSource={RelativeSource AncestorType={x:Type Button}}, Path=Foreground}"/>
+                    </Button>
+
+                    <ComboBox Grid.Row="1" Grid.Column="2" Name="CmbToTemperature" SelectionChanged="Unit_SelectionChanged" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Value" Foreground="{StaticResource SecondaryText}" Margin="0,25,0,8" FontSize="14"/>
+                    <TextBlock Grid.Row="2" Grid.Column="2" Text="Result" Foreground="{StaticResource SecondaryText}" Margin="0,25,0,8" FontSize="14"/>
+
+                    <!-- Input and Result -->
+                    <TextBox Grid.Row="3" Grid.Column="0" Name="TxtValueTemperature" TextChanged="Input_TextChanged" />
+                    <TextBox Grid.Row="3" Grid.Column="2" Name="TxtResultTemperature" IsReadOnly="True"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
